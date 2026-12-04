@@ -1,5 +1,12 @@
 package UI;
 
+import ATM.ATM;
+import Account.BankAccount;
+import Bank.Bank;
+import Bank.Card;
+import Bank.NeonBank;
+import Transaction.TransactionType;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -8,20 +15,21 @@ public class CommandLineInterface {
     private static final String ACCOUNT_PREFIX = "TR-";
     private static final int CARD_NUMBER_LENGTH = 16;
 
-    private final List<Main.Card> cardList;
-    private final Main.Bank bank;
-    private final Main.ATM atm;
+    private final List<Card> cardList;
+    private final Bank bank;
+    private final ATM atm;
     private final Scanner sc;
 
     private int accountNumber;
 
     public CommandLineInterface(Scanner sc) {
-        this.bank = new Main.NeonBank();
-        this.atm = new Main.ATM(this.bank);
+        this.bank = new NeonBank();
+        this.atm = new ATM(this.bank);
         this.sc = sc;
         this.cardList = new ArrayList<>();
     }
 
+    // ---------------------------------------------------------------- menus
 
     public void boot() {
         while (true) {
@@ -75,7 +83,7 @@ public class CommandLineInterface {
                 continue;
             }
 
-            Main.Card card = findCard(cardNumber);
+            Card card = findCard(cardNumber);
             if (card == null) {
                 System.out.println("Card not found");
                 continue;
@@ -110,10 +118,10 @@ public class CommandLineInterface {
             int option = readInt(": ");
 
             switch (option) {
-                case 1 -> atm.selectTransaction(Main.TransactionType.WITHDRAW, readPositiveInt("Amount: "));
-                case 2 -> atm.selectTransaction(Main.TransactionType.DEPOSIT, readPositiveInt("Amount: "));
-                case 3 -> atm.selectTransaction(Main.TransactionType.BALANCE, 0);
-                case 4 -> atm.selectTransaction(Main.TransactionType.HISTORY, 0);
+                case 1 -> atm.selectTransaction(TransactionType.WITHDRAW, readPositiveInt("Amount: "));
+                case 2 -> atm.selectTransaction(TransactionType.DEPOSIT, readPositiveInt("Amount: "));
+                case 3 -> atm.selectTransaction(TransactionType.BALANCE, 0);
+                case 4 -> atm.selectTransaction(TransactionType.HISTORY, 0);
                 case 5 -> {
                     atm.ejectCard();
                     return;
@@ -123,6 +131,7 @@ public class CommandLineInterface {
         }
     }
 
+    // -------------------------------------------------------- bank actions
 
     public void cardRegister() {
         System.out.println();
@@ -149,7 +158,7 @@ public class CommandLineInterface {
             return;
         }
 
-        Main.Card card = new Main.Card(cardNumber, holderName);
+        Card card = new Card(cardNumber, holderName);
         cardList.add(card);
         bank.registerCard(card, pin);
         System.out.println("Card registration was complete: " + card);
@@ -165,7 +174,7 @@ public class CommandLineInterface {
             return;
         }
 
-        Main.Card card = findCard(cardNumber);
+        Card card = findCard(cardNumber);
         if (card == null) {
             System.out.println("Your card number is not registered in the system, create one first");
             return;
@@ -176,13 +185,14 @@ public class CommandLineInterface {
         }
 
         String newAccountNumber = String.format("%s%03d", ACCOUNT_PREFIX, ++accountNumber);
-        bank.registerAccount(card, new Main.BankAccount(newAccountNumber, 0));
+        bank.registerAccount(card, new BankAccount(newAccountNumber, 0));
         System.out.println("Your account " + newAccountNumber + " has been created");
     }
 
+    // ------------------------------------------------------------- helpers
 
-    private Main.Card findCard(String cardNumber) {
-        for (Main.Card card : cardList) {
+    private Card findCard(String cardNumber) {
+        for (Card card : cardList) {
             if (card.getCardNumber().equals(cardNumber)) {
                 return card;
             }
@@ -194,6 +204,7 @@ public class CommandLineInterface {
         return cardNumber.matches("\\d{" + CARD_NUMBER_LENGTH + "}");
     }
 
+    /** Asks for a 4-digit PIN twice. Returns the PIN, or null if invalid or not matching. */
     private String readNewPin() {
         String pin = readLine("PIN (4 digits): ");
         if (!pin.matches("\\d{4}")) {

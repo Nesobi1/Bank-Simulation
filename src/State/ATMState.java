@@ -1,11 +1,12 @@
 package State;
 
-import com.sun.tools.javac.Main;
+import Bank.Card;
+import Transaction.TransactionType;
 
 public interface ATMState{
-    void insertCard(Main.Card card);
+    void insertCard(Card card);
     void ejectCard();
     void enterPin(String pin);
-    void selectTransaction(Main.TransactionType transaction, int amount);
+    void selectTransaction(TransactionType transaction, int amount);
     String getDescription();
 }

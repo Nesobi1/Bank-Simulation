@@ -1,9 +1,8 @@
 package Transaction;
 
 import Account.Account;
-import com.sun.tools.javac.Main;
 
-public class DepositCommand implements Main.Transaction {
+public class DepositCommand implements Transaction{
     private final Account account;
     private final int amount;
     private boolean executed;

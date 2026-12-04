@@ -1,32 +1,39 @@
 package ATM;
 
 import Account.Account;
-import com.sun.tools.javac.Main;
+import Bank.Bank;
+import Bank.Card;
+import Dispenser.CashDispenser;
+import State.ATMState;
+import State.NoCardState;
+import Transaction.Transaction;
+import Transaction.TransactionProcessor;
+import Transaction.TransactionType;
 
 public class ATM{
-    private Main.ATMState state;
-    private Main.Card currentCard;
-    private final Main.Bank assignedBank;
+    private ATMState state;
+    private Card currentCard;
+    private final Bank assignedBank;
     private Account account;
-    private Main.Session session;
+    private Session session;
     private int pinAttempts;
 
-    private final Main.CashDispenser dispenser;
-    private final Main.TransactionProcessor processor;
+    private final CashDispenser dispenser;
+    private final TransactionProcessor processor;
     private static final int MAX_PIN_ATTEMPTS = 3;
 
-    public ATM(Main.Bank assignedBank){
+    public ATM(Bank assignedBank){
         this.assignedBank = assignedBank;
-        this.state = new Main.NoCardState(this);
-        processor = new Main.TransactionProcessor();
+        this.state = new NoCardState(this);
+        processor = new TransactionProcessor();
 
-        dispenser = new Main.CashDispenser(200, 10);
-        dispenser.setNext(new Main.CashDispenser(100, 10))
-                .setNext(new Main.CashDispenser(50, 10))
-                .setNext(new Main.CashDispenser(20, 10))
-                .setNext(new Main.CashDispenser(10, 10))
-                .setNext(new Main.CashDispenser(5, 10))
-                .setNext(new Main.CashDispenser(1, 20));
+        dispenser = new CashDispenser(200, 10);
+        dispenser.setNext(new CashDispenser(100, 10))
+                .setNext(new CashDispenser(50, 10))
+                .setNext(new CashDispenser(20, 10))
+                .setNext(new CashDispenser(10, 10))
+                .setNext(new CashDispenser(5, 10))
+                .setNext(new CashDispenser(1, 20));
     }
 
 
@@ -34,10 +41,10 @@ public class ATM{
     public Account getAccount(){
         return account;
     }
-    public Main.Bank getBank(){
+    public Bank getBank(){
         return assignedBank;
     }
-    public Main.Card getCard(){
+    public Card getCard(){
         return currentCard;
     }
     public int getPinAttempts(){
@@ -46,24 +53,24 @@ public class ATM{
     public int getMaxPinAttempts(){
         return MAX_PIN_ATTEMPTS;
     }
-    public Main.TransactionProcessor getProcessor(){
+    public TransactionProcessor getProcessor(){
         return processor;
     }
-    public Main.CashDispenser getDispenser() {
+    public CashDispenser getDispenser() {
         return dispenser;
     }
 
 
 
-    public void setState(Main.ATMState state){
+    public void setState(ATMState state){
         this.state = state;
     }
 
-    public void setCard(Main.Card card){
+    public void setCard(Card card){
         this.currentCard = card;
     }
 
-    public void insertCard(Main.Card currentCard){
+    public void insertCard(Card currentCard){
         state.insertCard(currentCard);
     }
 
@@ -75,7 +82,7 @@ public class ATM{
         return assignedBank.verifyPin(currentCard, pin);
     }
 
-    public void selectTransaction(Main.TransactionType type, int amount) {
+    public void selectTransaction(TransactionType type, int amount) {
         state.selectTransaction(type, amount);
     }
 
@@ -93,7 +100,7 @@ public class ATM{
     }
 
     public void startSession(){
-        session = new Main.Session(currentCard);
+        session = new Session(currentCard);
         account = assignedBank.getAccount(currentCard, session);
     }
 
@@ -115,7 +122,7 @@ public class ATM{
         String accNum = account.getAccountNumber();
         System.out.println("--- Transaction history for " + accNum + " ---");
         boolean any = false;
-        for (Main.Transaction t : processor.getHistory()) {
+        for (Transaction t : processor.getHistory()) {
             if (t.getAccountNumber().equals(accNum)) {
                 System.out.println("  " + t.getDescription());
                 any = true;

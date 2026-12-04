@@ -8,5 +8,4 @@ public class Main {
         CommandLineInterface cli = new CommandLineInterface(sc);
         cli.boot();
     }
-
 }

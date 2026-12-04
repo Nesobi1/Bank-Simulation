@@ -1,23 +1,29 @@
 package State;
 
-import com.sun.tools.javac.Main;
+import ATM.ATM;
+import Bank.Card;
+import Transaction.BalanceInquiryCommand;
+import Transaction.DepositCommand;
+import Transaction.Transaction;
+import Transaction.TransactionType;
+import Transaction.WithdrawCommand;
 
-public class CorrectPinState implements Main.ATMState {
-    private final Main.ATM atm;
+public class CorrectPinState implements ATMState {
+    private final ATM atm;
 
-    public CorrectPinState(Main.ATM atm){
+    public CorrectPinState(ATM atm){
         this.atm = atm;
     }
 
     @Override
-    public void insertCard(Main.Card card){
+    public void insertCard(Card card){
         System.out.println("Card was already inserted");
     }
 
     @Override
     public void ejectCard(){
         atm.endSession();
-        atm.setState(new Main.NoCardState(atm));
+        atm.setState(new NoCardState(atm));
         System.out.println("Card is successfully ejected");
     }
 
@@ -27,11 +33,11 @@ public class CorrectPinState implements Main.ATMState {
     }
 
     @Override
-    public void selectTransaction(Main.TransactionType type, int amount){
-        Main.Transaction t = switch (type) {
-            case WITHDRAW -> new Main.WithdrawCommand(atm.getAccount(), atm.getDispenser(),  amount);
-            case DEPOSIT  -> new Main.DepositCommand(atm.getAccount(), amount);
-            case BALANCE  -> new Main.BalanceInquiryCommand(atm.getAccount());
+    public void selectTransaction(TransactionType type, int amount){
+        Transaction t = switch (type) {
+            case WITHDRAW -> new WithdrawCommand(atm.getAccount(), atm.getDispenser(),  amount);
+            case DEPOSIT  -> new DepositCommand(atm.getAccount(), amount);
+            case BALANCE  -> new BalanceInquiryCommand(atm.getAccount());
             case HISTORY  -> { atm.printHistory(); yield null; }
         };
         if (t != null) atm.getProcessor().execute(t);

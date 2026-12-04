@@ -1,20 +1,18 @@
 package Dispenser;
 
-import com.sun.tools.javac.Main;
-
 import java.util.Map;
 
 public class CashDispenser {
     private final int denomination;
     private int count;
-    private Main.CashDispenser next;
+    private CashDispenser next;
 
     public CashDispenser(int denomination, int count) {
         this.denomination = denomination;
         this.count = count;
     }
 
-    public Main.CashDispenser setNext(Main.CashDispenser next) {
+    public CashDispenser setNext(CashDispenser next) {
         this.next = next;
         return next;
     }

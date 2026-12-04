@@ -1,9 +1,8 @@
 package Transaction;
 
 import Account.Account;
-import com.sun.tools.javac.Main;
 
-public class BalanceInquiryCommand implements Main.Transaction {
+public class BalanceInquiryCommand implements Transaction{
     private final Account account;
 
     public BalanceInquiryCommand(Account account){

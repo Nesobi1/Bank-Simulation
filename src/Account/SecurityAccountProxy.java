@@ -1,14 +1,14 @@
 package Account;
 
-import com.sun.tools.javac.Main;
+import ATM.Session;
 
 public class SecurityAccountProxy implements Account{
     private static final int SESSION_WITHDRAW_LIMIT = 2000;
 
     private final Account realAccount;
-    private final Main.Session session;
+    private final Session session;
 
-    public SecurityAccountProxy(Main.Session session, Account realAccount){
+    public SecurityAccountProxy(Session session, Account realAccount){
         this.session = session;
         this.realAccount = realAccount;
     }

@@ -1,23 +1,25 @@
 package State;
 
-import com.sun.tools.javac.Main;
+import ATM.ATM;
+import Bank.Card;
+import Transaction.TransactionType;
 
-public class CardInsertedState implements Main.ATMState {
-    private final Main.ATM atm;
+public class CardInsertedState implements ATMState{
+    private final ATM atm;
 
-    public CardInsertedState(Main.ATM atm){
+    public CardInsertedState(ATM atm){
         this.atm = atm;
     }
 
     @Override
-    public void insertCard(Main.Card card){
+    public void insertCard(Card card){
         System.out.println("Card was already inserted");
     }
 
     @Override
     public void ejectCard(){
         atm.endSession();
-        atm.setState(new Main.NoCardState(atm));
+        atm.setState(new NoCardState(atm));
         System.out.println("Card is successfully ejected");
     }
 
@@ -26,7 +28,7 @@ public class CardInsertedState implements Main.ATMState {
         if(atm.checkPin(pin)){
             atm.resetAttempts();
             atm.startSession();
-            atm.setState(new Main.CorrectPinState(atm));
+            atm.setState(new CorrectPinState(atm));
             System.out.println("PIN is successfully verified");
         }else{
             atm.incrementAttempts();
@@ -36,14 +38,14 @@ public class CardInsertedState implements Main.ATMState {
                 System.out.println("Too many wrong attempts, card blocked, contact your bank");
                 atm.getBank().blockCard(atm.getCard());
                 atm.endSession();
-                atm.setState(new Main.NoCardState(atm));
+                atm.setState(new NoCardState(atm));
             }
         }
 
     }
 
     @Override
-    public void selectTransaction(Main.TransactionType transaction, int amount){
+    public void selectTransaction(TransactionType transaction, int amount){
         System.out.println("PIN not verified");
     }
 

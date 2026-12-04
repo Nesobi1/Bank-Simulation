@@ -1,18 +1,18 @@
 package Transaction;
 
 import Account.Account;
-import com.sun.tools.javac.Main;
+import Dispenser.CashDispenser;
 
 import java.util.HashMap;
 import java.util.Map;
 
-public WithdrawCommand implements Main.Transaction {
+public class WithdrawCommand implements Transaction{
     private final Account account;
     private final int amount;
     private boolean executed;
-    private final Main.CashDispenser dispenser;
+    private final CashDispenser dispenser;
 
-    public WithdrawCommand(Account account, Main.CashDispenser dispenser, int amount){
+    public WithdrawCommand(Account account, CashDispenser dispenser, int amount){
         this.account = account;
         this.amount = amount;
         this.executed = false;

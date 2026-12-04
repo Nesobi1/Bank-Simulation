@@ -1,16 +1,18 @@
 package State;
 
-import com.sun.tools.javac.Main;
+import ATM.ATM;
+import Bank.Card;
+import Transaction.TransactionType;
 
-public class NoCardState implements Main.ATMState {
-    private final Main.ATM atm;
+public class NoCardState implements ATMState{
+    private final ATM atm;
 
-    public NoCardState(Main.ATM atm){
+    public NoCardState(ATM atm){
         this.atm = atm;
     }
 
     @Override
-    public void insertCard(Main.Card card){
+    public void insertCard(Card card){
         if(atm.getBank().isCardBlocked(card)){
             System.out.println("Given card was blocked by your bank");
             return;
@@ -21,7 +23,7 @@ public class NoCardState implements Main.ATMState {
         }
 
         atm.setCard(card);
-        atm.setState(new Main.CardInsertedState(atm));
+        atm.setState(new CardInsertedState(atm));
         System.out.println("Card has been successfully inserted");
     }
 
@@ -36,7 +38,7 @@ public class NoCardState implements Main.ATMState {
     }
 
     @Override
-    public void selectTransaction(Main.TransactionType transaction, int amount){
+    public void selectTransaction(TransactionType transaction, int amount){
         System.out.println("No card is inserted");
     }
 

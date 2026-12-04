@@ -1,13 +1,13 @@
 package ATM;
 
-import com.sun.tools.javac.Main;
+import Bank.Card;
 
 public class Session{
-    private final Main.Card card;
+    private final Card card;
     private boolean active;
     private int withdrawnThisSession;
 
-    public Session(Main.Card card){
+    public Session(Card card){
         this.card = card;
         this.active = true;
         this.withdrawnThisSession = 0;
@@ -29,7 +29,7 @@ public class Session{
         withdrawnThisSession += amount;
     }
 
-    public Main.Card getCard(){
+    public Card getCard(){
         return card;
     }
 }
