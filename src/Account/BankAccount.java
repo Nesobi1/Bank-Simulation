@@ -27,8 +27,14 @@ public class BankAccount implements Account{
 
     @Override
     public void deposit(int amount){
-        if (amount <= 0) throw new IllegalArgumentException("Amount must be positive");
-        balance += amount;
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        try {
+            balance = Math.addExact(balance, amount);
+        } catch (ArithmeticException e) {
+            throw new IllegalStateException("Deposit exceeds the maximum account balance", e);
+        }
     }
 
     @Override
