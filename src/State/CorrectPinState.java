@@ -22,8 +22,7 @@ public class CorrectPinState implements ATMState {
 
     @Override
     public void ejectCard(){
-        atm.endSession();
-        atm.setState(new NoCardState(atm));
+        atm.finishCardSession();
         System.out.println("Card is successfully ejected");
     }
 

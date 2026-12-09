@@ -13,18 +13,7 @@ public class NoCardState implements ATMState{
 
     @Override
     public void insertCard(Card card){
-        if(atm.getBank().isCardBlocked(card)){
-            System.out.println("Given card was blocked by your bank");
-            return;
-        }
-        if (!atm.getBank().hasAccount(card)) {
-            System.out.println("This card is not linked to an account");
-            return;
-        }
-
-        atm.setCard(card);
-        atm.setState(new CardInsertedState(atm));
-        System.out.println("Card has been successfully inserted");
+        atm.acceptCard(card);
     }
 
     @Override

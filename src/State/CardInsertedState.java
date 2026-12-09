@@ -18,30 +18,13 @@ public class CardInsertedState implements ATMState{
 
     @Override
     public void ejectCard(){
-        atm.endSession();
-        atm.setState(new NoCardState(atm));
+        atm.finishCardSession();
         System.out.println("Card is successfully ejected");
     }
 
     @Override
     public void enterPin(String pin){
-        if(atm.checkPin(pin)){
-            atm.resetAttempts();
-            atm.startSession();
-            atm.setState(new CorrectPinState(atm));
-            System.out.println("PIN is successfully verified");
-        }else{
-            atm.incrementAttempts();
-            if(atm.getPinAttempts() < atm.getMaxPinAttempts()){
-                System.out.println("PIN was not correct, Attempts left " + (atm.getMaxPinAttempts() - atm.getPinAttempts()));
-            }else{
-                System.out.println("Too many wrong attempts, card blocked, contact your bank");
-                atm.getBank().blockCard(atm.getCard());
-                atm.endSession();
-                atm.setState(new NoCardState(atm));
-            }
-        }
-
+        atm.authenticateCard(pin);
     }
 
     @Override

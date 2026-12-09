@@ -5,6 +5,8 @@ import Bank.Bank;
 import Bank.Card;
 import Dispenser.CashDispenser;
 import State.ATMState;
+import State.CardInsertedState;
+import State.CorrectPinState;
 import State.NoCardState;
 import Transaction.Transaction;
 import Transaction.TransactionProcessor;
@@ -41,17 +43,8 @@ public class ATM{
     public Account getAccount(){
         return account;
     }
-    public Bank getBank(){
-        return assignedBank;
-    }
     public Card getCard(){
         return currentCard;
-    }
-    public int getPinAttempts(){
-        return pinAttempts;
-    }
-    public int getMaxPinAttempts(){
-        return MAX_PIN_ATTEMPTS;
     }
     public TransactionProcessor getProcessor(){
         return processor;
@@ -62,14 +55,6 @@ public class ATM{
 
 
 
-    public void setState(ATMState state){
-        this.state = state;
-    }
-
-    public void setCard(Card card){
-        this.currentCard = card;
-    }
-
     public void insertCard(Card currentCard){
         state.insertCard(currentCard);
     }
@@ -78,44 +63,77 @@ public class ATM{
         state.ejectCard();
     }
 
-    public boolean checkPin(String pin){
-        return assignedBank.verifyPin(currentCard, pin);
-    }
-
     public void selectTransaction(TransactionType type, int amount) {
         state.selectTransaction(type, amount);
     }
-
-    public void resetAttempts(){
-        this.pinAttempts = 0;
-    }
-
-    public void incrementAttempts(){
-        this.pinAttempts++;
-    }
-
 
     public void enterPin(String pin){
         state.enterPin(pin);
     }
 
-    public void startSession(){
-        session = new Session(currentCard);
-        account = assignedBank.getAccount(currentCard, session);
+    public void acceptCard(Card card) {
+        if (currentCard != null) {
+            System.out.println("Card was already inserted");
+            return;
+        }
+        if (assignedBank.isCardBlocked(card)) {
+            System.out.println("Given card was blocked by your bank");
+            return;
+        }
+        if (!assignedBank.hasAccount(card)) {
+            System.out.println("This card is not linked to an account");
+            return;
+        }
+
+        currentCard = card;
+        state = new CardInsertedState(this);
+        System.out.println("Card has been successfully inserted");
     }
 
-    public void endSession(){
-        if(session != null){
+    public void authenticateCard(String pin) {
+        if (currentCard == null) {
+            System.out.println("No card is inserted");
+            return;
+        }
+        if (isAuthenticated()) {
+            System.out.println("PIN already verified");
+            return;
+        }
+        if (!assignedBank.verifyPin(currentCard, pin)) {
+            pinAttempts++;
+            int attemptsLeft = MAX_PIN_ATTEMPTS - pinAttempts;
+            if (attemptsLeft > 0) {
+                System.out.println("PIN was not correct, Attempts left " + attemptsLeft);
+            } else {
+                assignedBank.blockCard(currentCard);
+                finishCardSession();
+                System.out.println("Too many wrong attempts, card blocked, contact your bank");
+            }
+            return;
+        }
+
+        Session newSession = new Session(currentCard);
+        Account newAccount = assignedBank.getAccount(currentCard, newSession);
+        session = newSession;
+        account = newAccount;
+        pinAttempts = 0;
+        state = new CorrectPinState(this);
+        System.out.println("PIN is successfully verified");
+    }
+
+    public void finishCardSession() {
+        if (session != null) {
             session.invalidate();
         }
         session = null;
         account = null;
-        setCard(null);
-        resetAttempts();
+        currentCard = null;
+        pinAttempts = 0;
+        state = new NoCardState(this);
     }
 
     public boolean isAuthenticated(){
-        return session != null;
+        return session != null && session.isActive();
     }
 
     public void printHistory() {
